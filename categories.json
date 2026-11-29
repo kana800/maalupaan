@@ -1,0 +1,10 @@
+{
+  "type": [
+    "Art", "Comedy", "Community", "Concert", "Conference", "Cultural",
+    "Dance", "Drama", "Education", "Exhibition", "Festival", "Film",
+    "Food", "Gaming", "Market", "Music", "Nightlife", "Other", "Quiz",
+    "Social", "Sports", "Talk", "Theatre", "Wellness", "Workshop"
+  ],
+  "location": ["Online", "Outdoor"],
+  "price": ["Free", "Paid", "TBA", "Limited", "IDK"]
+}

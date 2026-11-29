@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maalupaan — What's On in Sri Lanka</title>
+<meta name="description" content="Discover concerts, markets, exhibitions and more happening across Sri Lanka. Curated events from Instagram and local pages." />
+<meta property="og:type"        content="website" />
+<meta property="og:url"         content="https://maalupaan.lk/" />
+<meta property="og:title"       content="Maalupaan — What's On in Sri Lanka" />
+<meta property="og:description" content="Discover concerts, markets, exhibitions and more happening across Sri Lanka. Curated events from Instagram and local pages." />
+<meta property="og:image"       content="https://maalupaan.lk/og-image.png" />
+<meta property="og:site_name"   content="Maalupaan" />
+<meta name="twitter:card"        content="summary_large_image" />
+<meta name="twitter:title"       content="Maalupaan — What's On in Sri Lanka" />
+<meta name="twitter:description" content="Discover concerts, markets, exhibitions and more happening across Sri Lanka. Curated events from Instagram and local pages." />
+<meta name="twitter:image"       content="https://maalupaan.lk/og-image.png" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/400.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/600.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/700.css" />
+<link rel="stylesheet" href="style.css" />
+<script>(function(){try{var t=localStorage.getItem("theme");if(!t)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+</head>
+<body>
+
+<!--#include "_nav.html"-->
+
+<div class="dateline">
+  <div class="dateline-inner">
+    <span><b id="stat-events">—</b> Events</span>
+    <span class="dateline-sep">/</span>
+    <span><b id="stat-cats">—</b> Categories</span>
+    <span class="dateline-sep">/</span>
+    <span><b id="stat-cities">—</b> Cities</span>
+    <span class="nav-time">Updated <span id="last-updated">—</span></span>
+  </div>
+</div>
+
+<!--#include "_filter-main.html"-->
+
+<main class="section-wrap">
+  <div class="section-head">
+    <span class="section-head-title">All Events</span>
+    <div style="display:flex;align-items:center;gap:0.75rem">
+      <div class="view-toggle">
+        <button class="view-btn" id="btn-grid" onclick="setView('grid')" title="Grid view">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+        <button class="view-btn" id="btn-list" onclick="setView('list')" title="List view">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1.5" fill="currentColor"/><circle cx="3" cy="12" r="1.5" fill="currentColor"/><circle cx="3" cy="18" r="1.5" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <span class="section-head-count" id="results-count"></span>
+    </div>
+  </div>
+  <div id="list-ongoing-section" class="ongoing-section" style="display:none"></div>
+  <div class="events-grid" id="events-grid"></div>
+</main>
+
+<section class="section-wrap" id="hidden-section" style="padding-top:0;margin-top:0;">
+  <button id="hidden-tab" onclick="toggleHiddenSection()" style="display:flex;align-items:center;gap:0.5rem;border:1px solid var(--border-mid);background:none;border-radius:var(--radius-md);padding:6px 14px;cursor:pointer;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-muted);transition:all 0.15s;margin-bottom:1rem;">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+    Hidden<span id="hidden-count" style="display:none;background:var(--ink-muted);color:var(--bg);padding:1px 6px;font-size:9px;margin-left:2px;"></span>
+  </button>
+  <div id="hidden-events-grid" class="events-grid" style="display:none;"></div>
+</section>
+
+<div class="disclaimer">
+  <div class="disclaimer-inner">
+    <span style="font-size:1rem;flex-shrink:0;margin-top:1px;">⚠️</span>
+    <p><strong>Automated system notice —</strong> Maalupaan gathers event information from Instagram pages and other sources using AI. Event details may change or be cancelled at short notice. We do our best to keep listings accurate but strongly recommend confirming with the organiser before attending. Maalupaan is not responsible for any changes or cancellations.</p>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Maalupaan</div>
+    <div class="footer-note">
+      <a href="get-listed.html">Get listed</a>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script>
+const EVENTS = /*EVENTS_PLACEHOLDER*/[];
+const LAST_UPDATED = new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+
+let activeFilter="All",searchQuery="",activeTime="Any",activeCity="All",activePrice="All";
+let viewMode=localStorage.getItem("viewMode")||"grid";
+let hiddenIds=new Set();
+try{hiddenIds=new Set(JSON.parse(localStorage.getItem("maalupaan_hidden")||"[]"));}catch(e){}
+(function(){try{const f=JSON.parse(localStorage.getItem("maalupaan_filters")||"{}");activeFilter=f.filter||"All";activeTime=f.time||"Any";activeCity=f.city||"All";activePrice=f.price||"All";}catch(e){}})();
+function saveFilters(){localStorage.setItem("maalupaan_filters",JSON.stringify({filter:activeFilter,time:activeTime,city:activeCity,price:activePrice}));}
+const PRICE_VALS=["Free","Paid","TBA","Limited"];
+
+function card(e){
+  const link=e.link&&e.link!=="#"?e.link:null;
+  const isRange=e.dateEnd&&e.dateEnd!==e.date;
+  return `<article class="card reveal" data-id="${esc(e.id)}" data-cat="${esc(e.category)}" onclick="${link?`window.open('${esc(link)}','_blank')`:""}">
+    <div class="card-img">${imgTag(e)}<div class="card-img-gradient"></div><div class="badge-row">${badges(e)}</div>
+      <div class="date-stamp${isRange?' date-stamp-range':''}">${dateStampHTML(e)}</div>
+    </div>
+    <div class="card-body">
+      <div class="card-title">${esc(e.title)}</div>
+      <div class="card-location"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>${esc(e.location)}</div>
+      <div class="card-location"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>${esc(e.time)}${e.timeEnd&&e.timeEnd!==e.time?' – '+esc(e.timeEnd):''}</div>
+      <div class="card-location card-price-row"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>${(()=>{const p=e.price&&e.price.trim();if(!p||p.toLowerCase()==='tba')return '<span class="card-price-label card-price-tba">Price: Check event details</span>';if(p.toLowerCase()==='free')return '<span class="card-price-label card-price-free">Free entry</span>';return `<span class="card-price-label card-price-paid">Price: ${esc(p)}</span>`;})()}</div>
+      ${regMeta(e)}
+      <p class="card-desc">${esc(e.description)}</p>
+      <div class="card-source"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>${esc((e.instaSrc||"").replace(/^@/,""))}</div>
+    </div>
+    <div class="card-action-bar" onclick="event.stopPropagation()">
+      ${e.date ? `<button class="card-act" onclick="_openGoogleCal('${e.id}')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Calendar</span>
+      </button><div class="card-act-sep"></div>` : ""}
+      <button class="card-act card-act-wa" onclick="_shareWhatsApp('${e.id}',event)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <span>Share</span>
+      </button>
+      ${link ? `<div class="card-act-sep"></div><a class="card-act card-act-view" href="${esc(link)}" target="_blank" rel="noopener">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span>View</span>
+      </a>` : ""}
+      ${(()=>{const b=regBtn(e);return b?`<div class="card-act-sep"></div>${b}`:"";})()}
+      <div class="card-act-sep"></div><button class="card-act card-act-hide" onclick="hideEvent('${e.id}',event)" title="Hide event"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>Hide</span></button>
+    </div>
+  </article>`;
+}
+
+function thumbHTML(e){
+  const bg=(CAT_PALETTES[e.category]||["#F1F0EB"])[0];
+  if(e.image){
+    return `<div class="diary-thumb"><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'font-size:1.4rem\\'>${esc(e.imageEmoji||'📅')}</span>'" /></div>`;
+  }
+  return `<div class="diary-thumb" style="background:${bg}">${e.imageEmoji||"📅"}</div>`;
+}
+
+function renderListView(filtered){
+  const todayISO=new Date().toISOString().slice(0,10);
+  const groups={};const order=[];
+  filtered.forEach(e=>{
+    const key=e.date;
+    if(!groups[key]){groups[key]=[];order.push(key);}
+    groups[key].push(e);
+  });
+  return order.map(iso=>{
+    const d=new Date(iso+"T00:00:00");
+    const weekday=d.toLocaleString("en",{weekday:"short"}).toUpperCase();
+    const dayNum=d.getDate();
+    const monStr=d.toLocaleString("en",{month:"short"}).toUpperCase();
+    const isToday=iso===todayISO;
+    const cards=groups[iso].map(e=>{
+      const link=e.link&&e.link!=="#"?e.link:null;
+      const endedTag=isEnded(e)?`<span class="diary-tag ended">Ended</span>`:"";
+      const otherTags=priceLocBadges(e,"diary");
+      const tags=endedTag+otherTags;
+      const rangeLabel=dateRangeLabel(e);
+      return `<div class="diary-card reveal" data-id="${esc(e.id)}" data-cat="${esc(e.category)}" onclick="${link?`window.open('${esc(link)}','_blank')`:''}">
+        ${thumbHTML(e)}
+        <div class="diary-body">
+          <div class="diary-title">${esc(e.title)}</div>
+          <div class="diary-meta">
+            <span class="diary-meta-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>${esc(e.city||e.location||"—")}</span>
+            <span class="diary-meta-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>${esc((e.instaSrc||"").replace(/^@/,""))}</span>
+            ${regMeta(e)}
+          </div>
+          ${tags?`<div class="diary-tags">${tags}</div>`:""}
+        </div>
+        <div class="diary-card-side" onclick="event.stopPropagation()">
+          ${rangeLabel?`<div class="diary-range-label">${rangeLabel}</div>`:""}
+          <div class="diary-time">${esc(e.time||"")}</div>
+          <div class="diary-side-actions">
+            ${e.date?`<button class="card-act diary-act" onclick="_openGoogleCal('${e.id}')" title="Add to calendar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="diary-act-label">Cal</span></button>`:""}
+            <button class="card-act diary-act card-act-wa" onclick="_shareWhatsApp('${e.id}',event)" title="Share on WhatsApp"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="diary-act-label">Share</span></button>
+            ${regBtn(e)}
+            ${link?`<a class="card-act diary-act card-act-view" href="${esc(link)}" target="_blank" rel="noopener" title="View event"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span class="diary-act-label">View</span></a>`:""}
+            <button class="card-act diary-act card-act-hide" onclick="hideEvent('${e.id}',event)" title="Hide event"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span class="diary-act-label">Hide</span></button>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+    return `<div class="day-group">
+      <div class="day-label${isToday?" is-today":""}">
+        <div class="day-weekday">${weekday}</div>
+        <div class="day-num-big">${dayNum}</div>
+        <div class="day-month-sm">${monStr}</div>
+      </div>
+      <div class="day-line"></div>
+      <div class="day-events">${cards}</div>
+    </div>`;
+  }).join("");
+}
+
+function buildListOngoing(){
+  const wrap=document.getElementById("list-ongoing-section");
+  if(!wrap) return;
+  const todayISO=new Date().toISOString().slice(0,10);
+  const ongoing=getFiltered().filter(e=>e.dateEnd&&e.dateEnd!==e.date&&e.date<=todayISO&&e.dateEnd>=todayISO&&!isEnded(e));
+  if(!ongoing.length){wrap.style.display="none";return;}
+  wrap.style.display="";
+  wrap.innerHTML=ongoing.map(e=>{
+    const link=e.link&&e.link!=="#"?e.link:null;
+    const endedTag=isEnded(e)?`<span class="diary-tag ended">Ended</span>`:"";
+    const otherTags=priceLocBadges(e,"diary");
+    const tags=endedTag+otherTags;
+    const rangeLabel=dateRangeLabel(e);
+    const sd=new Date(e.date+"T00:00:00"),ed=new Date(e.dateEnd+"T00:00:00");
+    const startDay=sd.getDate(),endDay=ed.getDate();
+    const startMon=sd.toLocaleString("en",{month:"short"}).toUpperCase();
+    const endMon=ed.toLocaleString("en",{month:"short"}).toUpperCase();
+    const sameMon=sd.getMonth()===ed.getMonth()&&sd.getFullYear()===ed.getFullYear();
+    const rangeNum=sameMon?`${startDay}–${endDay}`:`${startDay} ${startMon}`;
+    const rangeMon=sameMon?startMon:`→ ${endDay} ${endMon}`;
+    const numStyle=sameMon?"font-size:1.5rem":"font-size:1.1rem";
+    return `<div class="day-group">
+      <div class="day-label">
+        <div class="day-weekday">ONGOING</div>
+        <div class="day-num-big" style="${numStyle};line-height:1.2">${rangeNum}</div>
+        <div class="day-month-sm">${rangeMon}</div>
+      </div>
+      <div class="day-line"></div>
+      <div class="day-events"><div class="diary-card" data-cat="${esc(e.category)}" onclick="${link?`window.open('${esc(link)}','_blank')`:''}">
+        ${thumbHTML(e)}
+        <div class="diary-body">
+          <div class="diary-title">${esc(e.title)}</div>
+          <div class="diary-meta">
+            <span class="diary-meta-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>${esc(e.city||e.location||"—")}</span>
+            <span class="diary-meta-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>${esc((e.instaSrc||"").replace(/^@/,""))}</span>
+            ${regMeta(e)}
+          </div>
+          ${tags?`<div class="diary-tags">${tags}</div>`:""}
+        </div>
+        <div class="diary-card-side" onclick="event.stopPropagation()">
+          ${rangeLabel?`<div class="diary-range-label">${rangeLabel}</div>`:""}
+          <div class="diary-side-actions">
+            ${e.date?`<button class="card-act diary-act" onclick="_openGoogleCal('${e.id}')" title="Add to calendar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="diary-act-label">Cal</span></button>`:""}
+            <button class="card-act diary-act card-act-wa" onclick="_shareWhatsApp('${e.id}',event)" title="Share on WhatsApp"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="diary-act-label">Share</span></button>
+            ${regBtn(e)}
+            ${link?`<a class="card-act diary-act card-act-view" href="${esc(link)}" target="_blank" rel="noopener" title="View event"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span class="diary-act-label">View</span></a>`:""}
+            <button class="card-act diary-act card-act-hide" onclick="hideEvent('${e.id}',event)" title="Hide event"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span class="diary-act-label">Hide</span></button>
+          </div>
+        </div>
+      </div></div>
+    </div>`;
+  }).join("");
+}
+
+function setView(v){
+  viewMode=v;
+  localStorage.setItem("viewMode",v);
+  document.getElementById("btn-grid").classList.toggle("active",v==="grid");
+  document.getElementById("btn-list").classList.toggle("active",v==="list");
+  document.getElementById("events-grid").classList.toggle("list-view",v==="list");
+  document.getElementById("hidden-events-grid").classList.toggle("list-view",v==="list");
+  const ongoingEl=document.getElementById("list-ongoing-section");
+  if(ongoingEl&&v==="grid") ongoingEl.style.display="none";
+  render();
+  if(v==="list"){
+    setTimeout(()=>{
+      const todayLabel=document.querySelector("#events-grid .day-label.is-today");
+      const el=todayLabel?todayLabel.closest(".day-group"):document.querySelector("#events-grid .day-group");
+      if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+    },0);
+  }
+}
+
+function getFiltered(){
+  return EVENTS.filter(e=>{
+    if(hiddenIds.has(e.id)) return false;
+    const cats=e.categories||[];
+    const mc=activeFilter==="All"||cats.includes(activeFilter);
+    const mp=activePrice==="All"||cats.includes(activePrice);
+    const mt=activeTime==="Any"||(()=>{const h=parseHour(e.time);return(TIME_BUCKETS.find(b=>b.label===activeTime)||{test:()=>true}).test(h);})();
+    const mci=activeCity==="All"||(e.city||"")===activeCity;
+    const q=searchQuery.toLowerCase();
+    const ms=!q||e.title.toLowerCase().includes(q)||(e.location||"").toLowerCase().includes(q)||(e.description||"").toLowerCase().includes(q)||e.category.toLowerCase().includes(q);
+    return mc&&mp&&mt&&mci&&ms;
+  });
+}
+
+function render(){
+  const filtered=getFiltered();
+  const grid=document.getElementById("events-grid");
+  document.getElementById("results-count").textContent=`${filtered.length} event${filtered.length!==1?"s":""}`;
+  grid.classList.toggle("list-view",viewMode==="list");
+  if(filtered.length===0){
+    grid.innerHTML=`<div class="no-results"><div class="no-results-icon">🔍</div><h3>No events found</h3><p>Try a different category or search term.</p></div>`;
+  } else {
+    grid.innerHTML=viewMode==="list"?renderListView(filtered):filtered.map(card).join("");
+  }
+  observeReveal();
+  if(viewMode==="list") buildListOngoing();
+}
+
+function buildTimeFilters(){
+  const avail=TIME_BUCKETS.filter(b=>EVENTS.some(e=>b.test(parseHour(e.time))));
+  if(activeTime!=="Any"&&!avail.some(b=>b.label===activeTime))activeTime="Any";
+  const c=document.getElementById("time-chips");
+  const row=document.getElementById("time-row");
+  if(avail.length<2){c.innerHTML="";row.style.display="none";return;}
+  row.style.display="";
+  c.innerHTML=["Any",...avail.map(b=>b.label)].map(x=>{
+    const bkt=TIME_BUCKETS.find(t=>t.label===x);
+    const lbl=bkt&&bkt.icon?`${bkt.icon} ${x}`:x;
+    return `<button class="chip${x===activeTime?" active":""}" data-time="${x}">${lbl}</button>`;
+  }).join("");
+  c.querySelectorAll(".chip").forEach(b=>{
+    b.addEventListener("click",()=>{
+      activeTime=b.dataset.time;
+      c.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");saveFilters();render();
+    });
+  });
+}
+
+function buildCityFilters(){
+  const cities=[...new Set(EVENTS.map(e=>e.city).filter(Boolean))].sort();
+  if(activeCity!=="All"&&!cities.includes(activeCity))activeCity="All";
+  const c=document.getElementById("city-chips");
+  const row=document.getElementById("city-row");
+  if(cities.length<2){c.innerHTML="";row.style.display="none";return;}
+  row.style.display="";
+  c.innerHTML=["All",...cities].map(x=>
+    `<button class="chip${x===activeCity?" active":""}" data-city="${x}">${x}</button>`
+  ).join("");
+  c.querySelectorAll(".chip").forEach(b=>{
+    b.addEventListener("click",()=>{
+      activeCity=b.dataset.city;
+      c.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");saveFilters();render();
+    });
+  });
+}
+
+function buildFilters(){
+  const cats=["All",...new Set(EVENTS.flatMap(e=>(e.categories||[]).filter(c=>c&&c!=="IDK"&&!PRICE_VALS.includes(c))))];
+  if(!cats.includes(activeFilter))activeFilter="All";
+  const c=document.getElementById("filter-chips");
+  c.innerHTML=cats.map(x=>`<button class="chip${x===activeFilter?" active":""}" data-filter="${x}">${x}</button>`).join("");
+  c.querySelectorAll(".chip").forEach(b=>{
+    b.addEventListener("click",()=>{
+      activeFilter=b.dataset.filter;
+      c.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");saveFilters();render();
+    });
+  });
+}
+
+function buildPriceFilters(){
+  const opts=["All",...PRICE_VALS.filter(p=>EVENTS.some(e=>(e.categories||[]).includes(p)))];
+  if(!opts.includes(activePrice))activePrice="All";
+  const c=document.getElementById("price-chips");
+  const row=document.getElementById("price-row");
+  if(opts.length<2){c.innerHTML="";row.style.display="none";return;}
+  row.style.display="";
+  c.innerHTML=opts.map(x=>`<button class="chip${x===activePrice?" active":""}" data-price="${x}">${x}</button>`).join("");
+  c.querySelectorAll(".chip").forEach(b=>{
+    b.addEventListener("click",()=>{
+      activePrice=b.dataset.price;
+      c.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");saveFilters();render();
+    });
+  });
+}
+
+function updateStats(){
+  document.getElementById("stat-events").textContent=EVENTS.length;
+  document.getElementById("stat-cats").textContent=new Set(EVENTS.flatMap(e=>(e.categories||[]).filter(c=>c&&c!=="IDK"))).size;
+  document.getElementById("stat-cities").textContent=new Set(EVENTS.map(e=>e.city)).size;
+  document.getElementById("last-updated").textContent=LAST_UPDATED;
+}
+
+function unhideEvent(id,evt){
+  evt.stopPropagation();
+  hiddenIds.delete(id);
+  saveHidden();
+  render();
+  renderHidden();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+let hiddenSectionOpen=false;
+
+function renderHidden(){
+  const grid=document.getElementById("hidden-events-grid");
+  const countBadge=document.getElementById("hidden-count");
+  const hidden=EVENTS.filter(e=>hiddenIds.has(e.id));
+  if(!hidden.length){
+    countBadge.style.display="none";countBadge.textContent="";
+    if(hiddenSectionOpen){hiddenSectionOpen=false;grid.style.display="none";}
+    return;
+  }
+  countBadge.style.display="";countBadge.textContent=hidden.length;
+  grid.innerHTML=hidden.map(e=>{
+    const link=e.link&&e.link!=="#"?e.link:null;
+    const isRange=e.dateEnd&&e.dateEnd!==e.date;
+    return `<article class="card feed-hidden" data-cat="${esc(e.category)}" onclick="${link?`window.open('${esc(link)}','_blank')`:""}">
+      <div class="card-img">${imgTag(e)}<div class="card-img-gradient"></div><div class="badge-row">${badges(e)}</div>
+        <div class="date-stamp${isRange?' date-stamp-range':''}">${dateStampHTML(e)}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${esc(e.title)}</div>
+        <div class="card-location"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>${esc(e.location)}</div>
+        <div class="card-location"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>${esc(e.time)}</div>
+      </div>
+      <div class="card-action-bar" onclick="event.stopPropagation()">
+        <button class="card-act card-act-unhide" onclick="unhideEvent('${e.id}',event)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Unhide</span>
+        </button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+/* ── Add to Calendar (Google Calendar) ───────────────────── */
+
+document.getElementById("search-input").addEventListener("input",e=>{searchQuery=e.target.value.trim();render();});
+updateStats();buildFilters();buildTimeFilters();buildCityFilters();buildPriceFilters();setView(viewMode);renderHidden();
+_registerCal(EVENTS);
+
+</script>
+
+<!--#include "_scroll-top.html"-->
+</body>
+</html>

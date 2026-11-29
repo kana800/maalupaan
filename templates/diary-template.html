@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Diary — Maalupaan</title>
+<meta name="description" content="Browse Sri Lankan events day by day. Plan your week with Maalupaan's event calendar." />
+<meta property="og:type"        content="website" />
+<meta property="og:url"         content="https://maalupaan.lk/diary.html" />
+<meta property="og:title"       content="Diary — Maalupaan" />
+<meta property="og:description" content="Browse Sri Lankan events day by day. Plan your week with Maalupaan's event calendar." />
+<meta property="og:image"       content="https://maalupaan.lk/og-image.png" />
+<meta property="og:site_name"   content="Maalupaan" />
+<meta name="twitter:card"        content="summary_large_image" />
+<meta name="twitter:title"       content="Diary — Maalupaan" />
+<meta name="twitter:description" content="Browse Sri Lankan events day by day. Plan your week with Maalupaan's event calendar." />
+<meta name="twitter:image"       content="https://maalupaan.lk/og-image.png" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/400.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/600.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/700.css" />
+<link rel="stylesheet" href="style.css" />
+<script>(function(){try{var t=localStorage.getItem("theme");if(!t)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<script src="site.js"></script>
+</head>
+<body>
+
+<!--#include "_nav.html"-->
+
+<div class="month-nav">
+  <span class="month-title" id="month-title">—</span>
+  <div class="month-arrows">
+    <button class="arrow-btn" id="prev-month" onclick="changeMonth(-1)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="arrow-btn" id="next-month" onclick="changeMonth(1)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+</div>
+
+<section class="calendar-section">
+  <div class="calendar">
+    <div class="cal-weekdays">
+      <div class="cal-wd">Sun</div><div class="cal-wd">Mon</div><div class="cal-wd">Tue</div>
+      <div class="cal-wd">Wed</div><div class="cal-wd">Thu</div><div class="cal-wd">Fri</div>
+      <div class="cal-wd">Sat</div>
+    </div>
+    <div class="cal-days" id="cal-days"></div>
+  </div>
+</section>
+
+<div id="ongoing-section" class="ongoing-section" style="display:none"></div>
+
+<div class="diary-section" id="diary-section"></div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Maalupaan</div>
+    <div class="footer-note">
+      <a href="index.html">← All events</a>
+      &nbsp;·&nbsp; <a href="get-listed.html">Get listed</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Events baked in by backend on regenerate — fallback fetches events.json
+let EVENTS = /*EVENTS_PLACEHOLDER*/[];
+
+async function loadEvents() {
+  if (EVENTS.length === 0) {
+    // Fallback: try fetching events.json (useful when opening the template directly)
+    try {
+      const r = await fetch("events.json");
+      if (r.ok) EVENTS = await r.json();
+    } catch { /* silent — no events.json available */ }
+  }
+  init();
+}
+
+const today = new Date(); today.setHours(0,0,0,0);
+let viewYear  = today.getFullYear();
+let viewMonth = today.getMonth();
+let selectedDay = null;
+
+function isoToDate(iso){ return new Date(iso + "T00:00:00"); }
+function dateToIso(d){ const m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return`${d.getFullYear()}-${m}-${day}`; }
+function isToday(iso){ return iso === dateToIso(today); }
+function isSpanning(e) {
+  return !!(e.dateEnd && e.dateEnd !== e.date && (e.dateEnd||"").trim());
+}
+function eventsOnDay(iso){
+  return EVENTS.filter(e => {
+    if(!e.dateEnd || e.dateEnd === e.date) return e.date === iso;
+    return iso >= e.date && iso <= e.dateEnd;
+  });
+}
+// Events for the diary day list — excludes multi-day spanning events (shown in sticky strip)
+function dailyEventsOnDay(iso) {
+  return eventsOnDay(iso).filter(e => !isSpanning(e));
+}
+function isDiaryEnded(e){
+  const now=new Date(), today=now.toISOString().slice(0,10);
+  const endDate=e.dateEnd||e.date;
+  if(endDate<today) return true;
+  if(endDate===today){
+    const tStr=e.timeEnd||e.time;
+    if(tStr&&tStr!=="TBA"){
+      const t=tStr.match(/(\d+)(?::(\d+))?\s*(AM|PM)?/i);
+      if(t){let h=parseInt(t[1]),m=t[2]?parseInt(t[2]):0;if(t[3]&&t[3].toUpperCase()==="PM"&&h<12)h+=12;if(t[3]&&t[3].toUpperCase()==="AM"&&h===12)h=0;const ev=new Date();ev.setHours(h,m,0,0);if(!e.timeEnd)ev.setHours(ev.getHours()+3);return now>ev;}
+    }
+  }
+  return false;
+}
+function dateRangeLabel(e){
+  if(!e.dateEnd || e.dateEnd === e.date) return null;
+  const fmt = iso => { const d=new Date(iso+"T00:00:00"); return d.getDate()+" "+d.toLocaleString("en",{month:"short"}); };
+  return fmt(e.date)+" – "+fmt(e.dateEnd);
+}
+function regMeta(e){
+  if(!e.registrationRequired) return "";
+  const today = dateToIso(new Date());
+  const closed = e.registrationDeadline && e.registrationDeadline < today;
+  if(closed) return `<span class="diary-meta-item reg-closed"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Registration closed</span>`;
+  const dl = e.registrationDeadline ? ` · by ${new Date(e.registrationDeadline+"T00:00:00").toLocaleString("en",{month:"short",day:"numeric"})}` : "";
+  return `<span class="diary-meta-item reg-required"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Registration Required${dl}</span>`;
+}
+function regBtn(e){
+  if(!e.registrationRequired) return "";
+  const today = dateToIso(new Date());
+  if(e.registrationDeadline && e.registrationDeadline < today) return "";
+  const href = e.registrationLink || (e.link && e.link !== "#" ? e.link : null);
+  if(!href) return "";
+  return `<a class="card-act diary-act card-act-register" href="${esc(href)}" target="_blank" rel="noopener" title="Registration required" onclick="event.stopPropagation()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="diary-act-label">Register</span></a>`;
+}
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function priceLocBadges(e){
+  const cats=e.categories||[];
+  return Object.keys(PRICE_LOC_LABELS).filter(c=>cats.includes(c))
+    .map(c=>`<span class="diary-tag ${c.toLowerCase()}">${PRICE_LOC_LABELS[c]}</span>`).join("");
+}
+
+const CAT_BG = {Music:"#DCE9EF",Food:"#FAE0D7",Art:"#F2E4C2",Sports:"#DBE5D2",Cultural:"#ECD9E5",Nightlife:"#DCE9EF",Market:"#DBE5D2",Wellness:"#DBE5D2",Workshop:"#F2E4C2",Exhibition:"#ECD9E5",Social:"#FDEBD0",Comedy:"#fde0d9",Community:"#DBE5D2",Concert:"#DCE9EF",Conference:"#ECD9E5",Dance:"#fde0d9",Drama:"#d8d4f2",Education:"#F2E4C2",Festival:"#f2f3a8",Film:"#d8d4f2",Gaming:"#d8d4f2",Quiz:"#FDEBD0",Talk:"#ECD9E5",Theatre:"#d8d4f2"};
+
+function thumbHTML(e) {
+  const bg = CAT_BG[e.category] || "#F1F0EB";
+  if (e.image) {
+    return `<div class="diary-thumb">
+      <img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy"
+        onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'font-size:1.4rem\\'>${esc(e.imageEmoji||'📅')}</span>'" />
+    </div>`;
+  }
+  return `<div class="diary-thumb" style="background:${bg}">${e.imageEmoji||"📅"}</div>`;
+}
+
+function buildCalendar() {
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  document.getElementById("month-title").textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+  document.getElementById("prev-month").disabled = (viewYear === today.getFullYear() && viewMonth === today.getMonth());
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  let html = "";
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso  = dateToIso(new Date(viewYear, viewMonth, d));
+    const evs  = eventsOnDay(iso);
+    const dots = evs.slice(0,6).map(e => `<div class="cal-dot ${esc(e.category||"Other")}" title="${esc(e.title)}"></div>`).join("");
+    html += `<div class="cal-day${isToday(iso)?" today":""}${iso===selectedDay?" selected":""}" onclick="selectDay('${iso}')">
+      <div class="cal-day-num">${d}</div>
+      ${dots ? `<div class="cal-dots">${dots}</div>` : ""}
+      ${evs.length > 0 ? `<div class="cal-count">${evs.length} event${evs.length>1?"s":""}</div>` : ""}
+    </div>`;
+  }
+  document.getElementById("cal-days").innerHTML = html;
+}
+
+function buildDiary() {
+  const wrap = document.getElementById("diary-section");
+  let days = [];
+  if (selectedDay) {
+    if (dailyEventsOnDay(selectedDay).length > 0) days = [selectedDay];
+  } else {
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = dateToIso(new Date(viewYear, viewMonth, d));
+      if (dailyEventsOnDay(iso).length > 0) days.push(iso);
+    }
+  }
+  if (days.length === 0) {
+    const onlyOngoing = selectedDay && eventsOnDay(selectedDay).some(isSpanning);
+    wrap.innerHTML = onlyOngoing
+      ? `<div class="no-events"><div class="no-events-icon">📌</div><h3>Running across multiple days</h3><p>This day's events are shown in the strip above.</p></div>`
+      : `<div class="no-events"><div class="no-events-icon">📭</div><h3>No events this month</h3><p>Try a different month or check back soon.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = days.map(iso => {
+    const date    = isoToDate(iso);
+    const evs     = dailyEventsOnDay(iso);
+    const isTod   = isToday(iso);
+    const weekday = date.toLocaleString("en", { weekday:"long" });
+    const dayNum  = date.getDate();
+    const monStr  = date.toLocaleString("en", { month:"short" }).toUpperCase();
+    const rows = evs.map(e => {
+      const link = e.link && e.link !== "#" ? e.link : null;
+      const endedTag = isDiaryEnded(e) ? `<span class="diary-tag ended">Ended</span>` : "";
+      const tags = endedTag + priceLocBadges(e);
+      
+      return `<div class="diary-card" data-cat="${esc(e.category)}" onclick="${link?`window.open('${esc(link)}','_blank')`:""}">
+        ${thumbHTML(e)}
+        <div class="diary-body">
+          <div class="diary-title">${esc(e.title)}</div>
+          <div class="diary-meta">
+            <span class="diary-meta-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>${esc(e.city||e.location||"—")}</span>
+            <span class="diary-meta-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>${esc((e.instaSrc||"").replace(/^@/,""))}</span>
+            ${regMeta(e)}
+          </div>
+          ${tags ? `<div class="diary-tags">${tags}</div>` : ""}
+        </div>
+        <div class="diary-card-side" onclick="event.stopPropagation()">
+          ${dateRangeLabel(e) ? `<div class="diary-range-label">${dateRangeLabel(e)}</div>` : ""}
+          <div class="diary-time">${esc(e.time||"")}</div>
+          <div class="diary-side-actions">
+            ${e.date ? `<button class="card-act diary-act" onclick="_openGoogleCal('${e.id}')" title="Add to calendar">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span class="diary-act-label">Cal</span>
+            </button>` : ""}
+            <button class="card-act diary-act card-act-wa" onclick="_diaryShare('${e.id}',event)" title="Share on WhatsApp">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              <span class="diary-act-label">Share</span>
+            </button>
+            ${regBtn(e)}
+            ${link ? `<a class="card-act diary-act card-act-view" href="${esc(link)}" target="_blank" rel="noopener" title="View event">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span class="diary-act-label">View</span>
+            </a>` : ""}
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+    return `<div class="day-group" id="day-${iso}">
+      <div class="day-label${isTod?" is-today":""}">
+        <div class="day-weekday">${isTod?"Today":weekday}</div>
+        <div class="day-num-big">${dayNum}</div>
+        <div class="day-month-sm">${monStr}</div>
+      </div>
+      <div class="day-line"></div>
+      <div class="day-events">${rows}</div>
+    </div>`;
+  }).join("");
+}
+
+function selectDay(iso) {
+  selectedDay = (selectedDay === iso) ? null : iso;
+  const d = isoToDate(iso);
+  viewYear = d.getFullYear(); viewMonth = d.getMonth();
+  buildCalendar(); buildDiary();
+  if (selectedDay) {
+    setTimeout(() => {
+      const el = document.getElementById(`day-${selectedDay}`);
+      if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+    }, 80);
+  }
+}
+
+function buildOngoing() {
+  const wrap = document.getElementById("ongoing-section");
+  if (!wrap) return;
+  const monthStart = dateToIso(new Date(viewYear, viewMonth, 1));
+  const monthEnd   = dateToIso(new Date(viewYear, viewMonth + 1, 0));
+  const ongoing = EVENTS.filter(e =>
+    isSpanning(e) && e.date <= monthEnd && e.dateEnd >= monthStart
+  );
+  if (!ongoing.length) { wrap.style.display = "none"; return; }
+  wrap.style.display = "";
+  wrap.innerHTML = ongoing.map(e => {
+    const link = e.link && e.link !== "#" ? e.link : null;
+    const endedTag = isDiaryEnded(e) ? `<span class="diary-tag ended">Ended</span>` : "";
+    const tags = endedTag + priceLocBadges(e);
+    const sd = isoToDate(e.date);
+    const ed = isoToDate(e.dateEnd);
+    const startDay = sd.getDate();
+    const endDay   = ed.getDate();
+    const startMon = sd.toLocaleString("en",{month:"short"}).toUpperCase();
+    const endMon   = ed.toLocaleString("en",{month:"short"}).toUpperCase();
+    const sameMon  = sd.getMonth()===ed.getMonth() && sd.getFullYear()===ed.getFullYear();
+    const rangeNum = sameMon ? `${startDay}–${endDay}` : `${startDay} ${startMon}`;
+    const rangeMon = sameMon ? startMon : `→ ${endDay} ${endMon}`;
+    const numStyle = sameMon ? "font-size:1.5rem" : "font-size:1.1rem";
+    const card = `<div class="diary-card" data-cat="${esc(e.category)}" onclick="${link?`window.open('${esc(link)}','_blank')`:''}">
+      ${thumbHTML(e)}
+      <div class="diary-body">
+        <div class="diary-title">${esc(e.title)}</div>
+        <div class="diary-meta">
+          <span class="diary-meta-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>${esc(e.city||e.location||"—")}</span>
+          <span class="diary-meta-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>${esc((e.instaSrc||"").replace(/^@/,""))}</span>
+          ${regMeta(e)}
+        </div>
+        ${tags ? `<div class="diary-tags">${tags}</div>` : ""}
+      </div>
+      <div class="diary-card-side" onclick="event.stopPropagation()">
+        ${dateRangeLabel(e) ? `<div class="diary-range-label">${dateRangeLabel(e)}</div>` : ""}
+        <div class="diary-side-actions">
+          ${e.date ? `<button class="card-act diary-act" onclick="_openGoogleCal('${e.id}')" title="Add to calendar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="diary-act-label">Cal</span></button>` : ""}
+          <button class="card-act diary-act card-act-wa" onclick="_diaryShare('${e.id}',event)" title="Share on WhatsApp"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="diary-act-label">Share</span></button>
+          ${regBtn(e)}
+          ${link ? `<a class="card-act diary-act card-act-view" href="${esc(link)}" target="_blank" rel="noopener" title="View event"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span class="diary-act-label">View</span></a>` : ""}
+        </div>
+      </div>
+    </div>`;
+    return `<div class="day-group">
+      <div class="day-label">
+        <div class="day-weekday">Ongoing</div>
+        <div class="day-num-big" style="${numStyle};line-height:1.2">${rangeNum}</div>
+        <div class="day-month-sm">${rangeMon}</div>
+      </div>
+      <div class="day-line"></div>
+      <div class="day-events">${card}</div>
+    </div>`;
+  }).join("");
+}
+
+function changeMonth(dir) {
+  viewMonth += dir;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  if (viewMonth < 0)  { viewMonth = 11; viewYear--; }
+  selectedDay = null;
+  buildCalendar(); buildDiary(); buildOngoing();
+}
+
+/* ── Add to Calendar (Google Calendar) ───────────────────── */
+
+function _diaryShare(id, evt) {
+  evt.stopPropagation();
+  var e = _CAL_REGISTRY[id]; if (!e) return;
+  var parts = [
+    e.title, '',
+    e.dateLabel ? (e.dateLabel + (e.time ? ' · ' + e.time : '')) : '',
+    e.location || '',
+    e.link && e.link !== '#' ? e.link : '',
+    '🐟🍞'
+  ].filter(function(l,i){return i<2||l;}).join('\n');
+  window.open('https://wa.me/?text=' + encodeURIComponent(parts), '_blank');
+}
+
+function init() {
+  buildCalendar(); buildDiary(); buildOngoing(); _registerCal(EVENTS);
+  // Scroll to today's events, or the first upcoming day if today has none
+  const todayISO = dateToIso(today);
+  setTimeout(() => {
+    const el = document.getElementById("day-" + todayISO)
+      || document.querySelector("#diary-section .day-group");
+    if (el) {
+      const navH = document.querySelector("nav")?.offsetHeight || 64;
+      const top  = el.getBoundingClientRect().top + window.scrollY - navH - 16;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  }, 200);
+}
+loadEvents();
+
+</script>
+
+<!--#include "_scroll-top.html"-->
+</body>
+</html>

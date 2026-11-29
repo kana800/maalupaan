@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Get Listed — Maalupaan</title>
+<meta name="description" content="Add your event to Maalupaan — Sri Lanka's curated community events platform." />
+<meta property="og:type"        content="website" />
+<meta property="og:url"         content="https://maalupaan.lk/get-listed.html" />
+<meta property="og:title"       content="Get Listed — Maalupaan" />
+<meta property="og:description" content="Add your event to Maalupaan — Sri Lanka's curated community events platform." />
+<meta property="og:image"       content="https://maalupaan.lk/og-image.png" />
+<meta property="og:site_name"   content="Maalupaan" />
+<meta name="twitter:card"        content="summary_large_image" />
+<meta name="twitter:title"       content="Get Listed — Maalupaan" />
+<meta name="twitter:description" content="Add your event to Maalupaan — Sri Lanka's curated community events platform." />
+<meta name="twitter:image"       content="https://maalupaan.lk/og-image.png" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/400.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/600.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/700.css" />
+<link rel="stylesheet" href="style.css" />
+<script>(function(){try{var t=localStorage.getItem("theme");if(!t)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<style>
+/* get-listed specifics — base card/promise/option styles live in style.css */
+.page-wrap { max-width: 1000px; margin: 0 auto; padding: 0 var(--gutter) 4rem; }
+.options-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+@media(max-width: 740px) { .options-grid { grid-template-columns: 1fr; } }
+@media(max-width: 980px) and (min-width: 741px) { .options-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+/* The recommended route gets the one accent; the others stay neutral. */
+.option-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--border-hard);
+}
+.option-card.opt-ig::before { background: var(--accent); }
+.opt-ig .option-badge { color: var(--accent); border-color: var(--accent); }
+.opt-event .option-badge, .opt-mail .option-badge { color: var(--ink-muted); border-color: var(--border-hard); }
+.option-icon {
+  width: 34px; height: 34px;
+  border: 1px solid var(--border-mid);
+}
+.opt-ig .option-action { background: var(--accent); border-color: var(--accent); color: #fff; }
+.opt-ig .option-action:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+
+.section-label { display: flex; align-items: center; gap: 12px; margin-top: 2.5rem; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Inline form */
+.form-card {
+  background: var(--bg-card); border: 1px solid var(--border-mid);
+  padding: 1.5rem; margin-bottom: 1.5rem; display: none;
+}
+.form-card.open { display: block; }
+.form-title {
+  font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 1.25rem;
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.field label {
+  font-size: 9px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-muted);
+}
+.field input, .field textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--border-mid); background: var(--bg);
+  color: var(--ink); font-family: var(--font-mono); font-size: 12px;
+  outline: none; transition: border-color 0.12s;
+}
+.field input:focus, .field textarea:focus { border-color: var(--accent); }
+.field textarea { resize: vertical; min-height: 80px; line-height: 1.55; }
+.field-hint { font-size: 10px; color: var(--ink-muted); }
+.submit-btn {
+  padding: 8px 18px; background: var(--ink); color: var(--bg);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  border: 1px solid var(--ink); cursor: pointer; transition: background 0.12s;
+}
+.submit-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cancel-btn {
+  font-size: 10px; color: var(--ink-muted); cursor: pointer;
+  background: none; border: none; padding: 8px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.cancel-btn:hover { color: var(--ink); }
+.form-success {
+  display: none; padding: 10px 14px;
+  background: var(--accent-soft); border: 1px solid var(--accent);
+  font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 1rem;
+}
+.promise-row { grid-template-columns: repeat(3, minmax(0,1fr)); }
+@media(max-width: 600px) { .promise-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!--#include "_nav.html"-->
+
+<section class="hero">
+  <div class="hero-eyebrow"><div class="hero-eyebrow-dot"></div>For event organisers</div>
+  <h1>Get your event <em>seen</em> in Sri Lanka</h1>
+  <p class="hero-sub">Free discovery for anyone running events in Sri Lanka — concerts, markets, festivals, workshops, nightlife. No cost, no catch.</p>
+</section>
+
+<div class="page-wrap">
+
+  <div class="section-label">Choose how to get listed</div>
+
+  <div class="options-grid">
+
+    <div class="option-card opt-ig">
+      <div class="option-icon">📝</div>
+      <div>
+        <div class="option-badge">Recommended</div>
+        <div class="option-title">Submit your event</div>
+      </div>
+      <p class="option-desc">Fill in the form — name, date, time, venue, a line about it. We review every submission before it goes live, usually within a day or two.</p>
+      <a class="option-action" href="https://forms.gle/r7zNuf7kdXduor4v5" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Open the form
+      </a>
+    </div>
+
+    <div class="option-card opt-event">
+      <div class="option-icon">📅</div>
+      <div>
+        <div class="option-badge">One-off</div>
+        <div class="option-title">Email us an event</div>
+      </div>
+      <p class="option-desc">Have a single event to list? Email us the details — title, date, time, venue. We'll add it manually.</p>
+      <a class="option-action"
+         href="mailto:maalupaanlab@gmail.com?subject=Event Submission&body=Event name: %0ADate: %0ATime: %0AVenue: %0ACity: %0ADescription: %0AInstagram post URL: ">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+        Email an event
+      </a>
+    </div>
+
+    <div class="option-card opt-mail">
+      <div class="option-icon">✉️</div>
+      <div>
+        <div class="option-badge">General</div>
+        <div class="option-title">Get in touch</div>
+      </div>
+      <p class="option-desc">Corrections, removals, partnerships or anything else — drop us a line.</p>
+      <a class="option-action" href="mailto:maalupaanlab@gmail.com">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+        maalupaanlab@gmail.com
+      </a>
+    </div>
+
+  </div>
+
+  <!-- What we promise -->
+  <div class="section-label">What you get</div>
+  <div class="promise-row">
+    <div class="promise-item">
+      <div class="promise-icon">🆓</div>
+      <div class="promise-title">Always free</div>
+      <div class="promise-desc">No fees, no premium tiers, no paid placements — ever.</div>
+    </div>
+    <div class="promise-item">
+      <div class="promise-icon">🔗</div>
+      <div class="promise-title">Links back to you</div>
+      <div class="promise-desc">Every event card links to your original Instagram post.</div>
+    </div>
+    <div class="promise-item">
+      <div class="promise-icon">🗺️</div>
+      <div class="promise-title">Island-wide reach</div>
+      <div class="promise-desc">We cover the whole island — Colombo, Galle, Kandy, Jaffna, everywhere.</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Maalupaan</div>
+    <div class="footer-note">
+      <a href="index.html">← All events</a>
+      &nbsp;·&nbsp; <a href="mailto:maalupaanlab@gmail.com">maalupaanlab@gmail.com</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

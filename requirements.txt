@@ -1,0 +1,3 @@
+# The build needs nothing but the standard library.
+# Optional: only if you feed build.py an .xlsx instead of a CSV.
+# openpyxl>=3.1
