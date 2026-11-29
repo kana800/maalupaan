@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+instagram_session.json
+.env
+.env.scraper
+*.db
+logs/
+archived-images/
